@@ -572,8 +572,14 @@ unsafe extern "system" fn halo_wnd_proc(
         }
 
         WM_TIMER => {
-            if wparam.0 == ESC_POLL_TIMER_ID && state.active_drag.is_some() && is_escape_pressed() {
-                cancel_active_drag(hwnd, state);
+            if wparam.0 == ESC_POLL_TIMER_ID && state.active_drag.is_some() {
+                if is_escape_pressed() {
+                    cancel_active_drag(hwnd, state);
+                } else if let Some(pt) = current_cursor_point() {
+                    if let Some(drag) = state.active_drag.as_mut() {
+                        drag.reconcile_anchor_if_drifted(pt);
+                    }
+                }
             }
             LRESULT(0)
         }

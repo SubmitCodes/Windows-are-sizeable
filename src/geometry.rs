@@ -250,9 +250,18 @@ pub fn compute_resized_visible_rect(
     next
 }
 
-/// Observe whether the target window clamped our requested size via `WM_GETMINMAXINFO`.
-/// Returns updated `(min_width, min_height)` so subsequent drag frames pin the anchor edge.
+const ANCHOR_DRIFT_TOLERANCE_PX: i32 = 2;
+
+/// Detect true `WM_GETMINMAXINFO` clamping during a drag without false positives from
+/// asynchronous `SWP_ASYNCWINDOWPOS` lag.
+///
+/// - Right/bottom drags keep `left`/`top` fixed in `SetWindowPos`, so Windows clamps size
+///   naturally without needing synthetic min-size tracking.
+/// - Left/top drags always request `right == start_visible.right` (or `bottom == start_visible.bottom`).
+///   Async lag keeps the opposite anchor stationary; ONLY a real `WM_GETMINMAXINFO` clamp pushes
+///   the opposite anchor outward past `start_visible`.
 pub fn observe_min_size_clamp(
+    start_visible: Rect,
     requested_visible: Rect,
     actual_visible: Rect,
     zone: ResizeZone,
@@ -262,12 +271,14 @@ pub fn observe_min_size_clamp(
     let mut min_w = current_min_w;
     let mut min_h = current_min_h;
 
-    if (zone.affects_left() || zone.affects_right())
+    if zone.affects_left()
+        && actual_visible.right > start_visible.right + ANCHOR_DRIFT_TOLERANCE_PX
         && actual_visible.width() > requested_visible.width()
     {
         min_w = min_w.max(actual_visible.width());
     }
-    if (zone.affects_top() || zone.affects_bottom())
+    if zone.affects_top()
+        && actual_visible.bottom > start_visible.bottom + ANCHOR_DRIFT_TOLERANCE_PX
         && actual_visible.height() > requested_visible.height()
     {
         min_h = min_h.max(actual_visible.height());
@@ -414,18 +425,69 @@ mod tests {
     }
 
     #[test]
-    fn observe_min_size_clamp_learns_app_minimum() {
-        let requested = Rect::new(400, 200, 600, 500); // 200x300
-        let actual = Rect::new(400, 200, 720, 500); // OS clamped width to 320
+    fn observe_min_size_clamp_ignores_async_lag() {
+        let start = Rect::new(100, 100, 1300, 900); // 1200x800
+        // User drags TopRight inward fast; we requested 1050x700, but async lag leaves
+        // the window momentarily at 1180x790 (same left/bottom anchors!).
+        let requested = Rect::new(100, 200, 1150, 900);
+        let actual_lagging = Rect::new(100, 110, 1280, 900);
         let (min_w, min_h) = observe_min_size_clamp(
+            start,
             requested,
-            actual,
+            actual_lagging,
+            ResizeZone::TopRight,
+            32,
+            32,
+        );
+        assert_eq!(min_w, 32);
+        assert_eq!(min_h, 32);
+
+        // Even on a TopLeft drag, async lag keeps right==1300 and bottom==900 -> no false lock.
+        let requested_tl = Rect::new(300, 250, 1300, 900);
+        let actual_tl_lagging = Rect::new(150, 120, 1300, 900);
+        let (min_w, min_h) = observe_min_size_clamp(
+            start,
+            requested_tl,
+            actual_tl_lagging,
+            ResizeZone::TopLeft,
+            32,
+            32,
+        );
+        assert_eq!(min_w, 32);
+        assert_eq!(min_h, 32);
+    }
+
+    #[test]
+    fn observe_min_size_clamp_learns_real_anchor_drift() {
+        let start = Rect::new(100, 100, 600, 500);
+        // Dragging Left past real min width (320): requested [400..600], OS clamps to [400..720]
+        // pushing `right` past `start.right` (720 > 600).
+        let requested = Rect::new(400, 100, 600, 500);
+        let actual_clamped = Rect::new(400, 100, 720, 500);
+        let (min_w, min_h) = observe_min_size_clamp(
+            start,
+            requested,
+            actual_clamped,
             ResizeZone::Left,
-            80,
-            60,
+            32,
+            32,
         );
         assert_eq!(min_w, 320);
-        assert_eq!(min_h, 60);
+        assert_eq!(min_h, 32);
+
+        // Dragging Top past real min height (240): requested [100..600, 350..500], OS clamps to bottom=590.
+        let requested_top = Rect::new(100, 350, 600, 500);
+        let actual_top_clamped = Rect::new(100, 350, 600, 590);
+        let (min_w, min_h) = observe_min_size_clamp(
+            start,
+            requested_top,
+            actual_top_clamped,
+            ResizeZone::TopRight,
+            32,
+            32,
+        );
+        assert_eq!(min_w, 32);
+        assert_eq!(min_h, 240);
     }
 
     #[test]

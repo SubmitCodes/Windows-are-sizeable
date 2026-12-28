@@ -7,7 +7,7 @@
   "5": "resizer.rs",
   "6": "halo_wnd_proc",
   "7": "config.yaml",
-  "8": "main.rs",
+  "8": "Config",
   "9": "Requirement: Mixed-DPI, Multi-Monitor, and Window Eligibility",
   "10": "Requirement: System Tray Controls and Lifecycle",
   "11": "WindowTracker",

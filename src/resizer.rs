@@ -90,8 +90,8 @@ impl DragSession {
             start_raw_rect: raw,
             start_visible_rect: visible,
             padding,
-            min_width: 80.min(visible.width()).max(1),
-            min_height: 60.min(visible.height()).max(1),
+            min_width: 32.min(visible.width()).max(1),
+            min_height: 32.min(visible.height()).max(1),
             last_requested_visible: visible,
             last_apply: Instant::now() - Duration::from_millis(min_interval_ms),
             min_interval: Duration::from_millis(min_interval_ms.max(1)),
@@ -103,10 +103,11 @@ impl DragSession {
             return;
         }
 
-        // Learn target WM_GETMINMAXINFO limits from the previous resize so left/top drags
-        // keep the opposite anchor edge pinned instead of sliding the window across the screen.
+        // Learn target WM_GETMINMAXINFO limits only when the opposite anchor actually drifted,
+        // avoiding false locks from asynchronous SWP_ASYNCWINDOWPOS frame lag.
         if let Some(actual_visible) = get_visible_rect(self.target) {
             let (new_min_w, new_min_h) = observe_min_size_clamp(
+                self.start_visible_rect,
                 self.last_requested_visible,
                 actual_visible,
                 self.zone,
@@ -148,6 +149,30 @@ impl DragSession {
 
         self.last_requested_visible = next_visible;
         self.last_apply = Instant::now();
+    }
+
+    /// Re-pin the opposite anchor if a fast left/top flick caused the target's WM_GETMINMAXINFO
+    /// to drift the anchor just after the user stopped moving the mouse.
+    pub fn reconcile_anchor_if_drifted(&mut self, cursor: Point) {
+        if !(self.zone.affects_left() || self.zone.affects_top()) {
+            return;
+        }
+        let Some(actual_visible) = get_visible_rect(self.target) else {
+            return;
+        };
+        let (new_min_w, new_min_h) = observe_min_size_clamp(
+            self.start_visible_rect,
+            self.last_requested_visible,
+            actual_visible,
+            self.zone,
+            self.min_width,
+            self.min_height,
+        );
+        if new_min_w > self.min_width || new_min_h > self.min_height {
+            self.min_width = new_min_w;
+            self.min_height = new_min_h;
+            self.update(cursor, true);
+        }
     }
 
     pub fn finish(mut self, cursor: Point) {
