@@ -1,0 +1,45 @@
+# OpenSpec project configuration wired with Graphify.
+# Copy to <repo>/openspec/config.yaml (or run `init-openspec-graphify` in your repo).
+schema: spec-driven
+skillsScope: global
+
+context: |
+  This repository uses Graphify for structural codebase intelligence (`graphify-out/graph.json`).
+  When `graphify-out/graph.json` exists, prefer `graphify` CLI lookups over broad raw file searches
+  to identify dependencies, architectural hubs, call paths, and blast radius.
+  In linked git worktrees without a local `graphify-out/graph.json`, pass `--graph <main-repo>/graphify-out/graph.json`
+  or run `graphify update .` locally.
+
+rules:
+  proposal:
+    - "Before finalizing scope, check if `graphify-out/graph.json` exists and run `graphify query`, `graphify affected`, and `graphify god-nodes` to map dependencies and blast radius."
+    - "Call out impacted modules, upstream callers, and architectural hubs discovered via Graphify in the Impact / Blast Radius section."
+  design:
+    - "Query Graphify (`graphify callers`, `graphify callees`, `graphify importers`, `graphify chain`, `graphify explain`, `graphify cycles`) to ground architectural decisions in actual call and import edges."
+    - "Flag any new or existing circular import risks surfaced by `graphify cycles`."
+  tasks:
+    - "Reference concrete files, symbols, and test targets discovered via `graphify def`, `graphify outline`, and `graphify tests`."
+
+operations:
+  apply:
+    guidance:
+      - "Use terse Graphify lookups (`graphify def`, `graphify callers`, `graphify importers`, `graphify tests`) before broad raw grep when `graphify-out/graph.json` is present."
+  archive:
+    guidance:
+      - "After archiving the change, refresh the code knowledge graph with `graphify update .` (add `--force` if files or symbols were deleted) so `graphify-out/graph.json` reflects the merged state."
+
+lifecycle:
+  actions:
+    refresh-graphify:
+      title: "Refresh Graphify knowledge graph"
+      description: "Re-extract AST changes into graphify-out/graph.json after archiving a change."
+      instructions: |
+        If `graphify-out/graph.json` exists (or `.graphifyignore` is configured in this repository),
+        run `graphify update .` to refresh the knowledge graph with the archived changes.
+        If files or symbols were removed and Graphify refuses to shrink the graph, rerun with
+        `graphify update . --force`. Skip if running inside a temporary/disposable linked worktree
+        where only the primary checkout maintains `graphify-out/`.
+  triggers:
+    - on: change.archive.completed
+      action: refresh-graphify
+      mode: auto
