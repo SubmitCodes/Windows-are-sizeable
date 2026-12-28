@@ -1,17 +1,17 @@
 # Graph Report - Windows-are-sizeable  (2026-12-29)
 
 ## Corpus Check
-- 14 files · ~9,562 words
+- 14 files · ~9,597 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 4, .manifest 1)
 
 ## Summary
-- 450 nodes · 751 edges · 21 communities (15 shown, 6 thin omitted)
+- 450 nodes · 748 edges · 21 communities (15 shown, 6 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b51535e0`
+- Built from commit: `3e1e46d5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -45,22 +45,22 @@
 4. `WindowTracker` - 16 edges
 5. `HaloWindow` - 14 edges
 6. `halo_wnd_proc()` - 14 edges
-7. `classify_point()` - 13 edges
-8. `DragSession` - 13 edges
+7. `DragSession` - 13 edges
+8. `classify_point()` - 13 edges
 9. `observe_min_size_clamp()` - 12 edges
 10. `Point` - 11 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `halo_wnd_proc()` --calls--> `classify_point()`  [INFERRED]
-  src/halo.rs → src/geometry.rs
 - `get_monitor_rect()` --calls--> `rect_from_win32()`  [INFERRED]
   src/tracker.rs → src/resizer.rs
-- `current_cursor_point()` --references--> `Point`  [EXTRACTED]
+- `halo_wnd_proc()` --calls--> `classify_point()`  [INFERRED]
   src/halo.rs → src/geometry.rs
-- `HaloParams` --references--> `Rect`  [EXTRACTED]
-  src/halo.rs → src/geometry.rs
-- `HaloState` --references--> `Rect`  [EXTRACTED]
-  src/halo.rs → src/geometry.rs
+- `EligibleWindow` --references--> `Rect`  [EXTRACTED]
+  src/tracker.rs → src/geometry.rs
+- `WindowTracker` --references--> `HaloWindow`  [EXTRACTED]
+  src/tracker.rs → src/halo.rs
+- `AppControllerState` --references--> `WindowTracker`  [EXTRACTED]
+  src/tray.rs → src/tracker.rs
 
 ## Import Cycles
 - None detected.
@@ -128,7 +128,7 @@ Cohesion: 0.33
 Nodes (3): enum_windows_proc(), enumerate_top_level_windows(), win_event_proc()
 
 ## Knowledge Gaps
-- **12 isolated node(s):** `TopLeft`, `TopRight`, `BottomLeft`, `BottomRight`, `Left` (+7 more)
+- **12 isolated node(s):** `Compact`, `MintDefault`, `Generous`, `windows-are-sizeable`, `Bottom` (+7 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 241 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -136,13 +136,13 @@ Nodes (3): enum_windows_proc(), enumerate_top_level_windows(), win_event_proc()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Config` connect `Config` to `tracker.rs`, `tray.rs`, `Config`, `geometry.rs`, `WindowTracker`, `HWND`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
-- **What connects `TopLeft`, `TopRight`, `BottomLeft` to the rest of the system?**
+  _High betweenness centrality (0.122) - this node is a cross-community bridge._
+- **What connects `Compact`, `MintDefault`, `Generous` to the rest of the system?**
   _12 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `tracker.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.031746031746031744 - nodes in this community are weakly interconnected._
 - **Why does `Rect` connect `geometry.rs` to `tracker.rs`, `halo.rs`, `halo_wnd_proc`, `WindowTracker`, `HWND`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.053) - this node is a cross-community bridge._
 - **Should `halo.rs` be split into smaller, more focused modules?**
   _Cohesion score 0.03333333333333333 - nodes in this community are weakly interconnected._
 - **Why does `ResizeZone` connect `geometry.rs` to `halo.rs`, `resizer.rs`, `cursor_for_zone`?**

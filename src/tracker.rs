@@ -23,8 +23,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
     EVENT_OBJECT_UNCLOAKED, EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MINIMIZEEND,
     EVENT_SYSTEM_MINIMIZESTART, GA_ROOT, GWL_EXSTYLE, GWL_STYLE, OBJID_WINDOW,
     SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
-    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_APP, WS_CAPTION, WS_CHILD, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST, WS_THICKFRAME,
+    WINEVENT_OUTOFCONTEXT, WINEVENT_SKIPOWNPROCESS, WM_APP, WS_CHILD, WS_EX_TOOLWINDOW,
+    WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_THICKFRAME,
 };
 
 use crate::config::Config;
@@ -154,14 +154,13 @@ impl WindowTracker {
         let desktop_bounds = get_virtual_desktop_rect();
         let fg_hwnd = unsafe { GetForegroundWindow() };
 
-        // Detect monitors currently occupied by a fullscreen window (e.g. games or F11 video).
+        // Only suppress halos on a monitor if the *foreground* window is genuinely fullscreen
+        // (ignoring click-through / tool overlays like Discord Overlay that cover the full screen).
         let mut fullscreen_monitors: HashSet<isize> = HashSet::new();
-        for &hwnd in &all_hwnds {
-            if self.is_window_fullscreen_blocker(hwnd, hwnd == fg_hwnd) {
-                let hmon = unsafe { MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) };
-                if !hmon.is_invalid() {
-                    fullscreen_monitors.insert(hmon.0 as isize);
-                }
+        if !fg_hwnd.0.is_null() && self.is_foreground_fullscreen(fg_hwnd) {
+            let hmon = unsafe { MonitorFromWindow(fg_hwnd, MONITOR_DEFAULTTONEAREST) };
+            if !hmon.is_invalid() {
+                fullscreen_monitors.insert(hmon.0 as isize);
             }
         }
 
@@ -214,7 +213,7 @@ impl WindowTracker {
         }
     }
 
-    fn is_window_fullscreen_blocker(&self, hwnd: HWND, is_foreground: bool) -> bool {
+    fn is_foreground_fullscreen(&self, hwnd: HWND) -> bool {
         unsafe {
             if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() || is_cloaked(hwnd) {
                 return false;
@@ -232,17 +231,22 @@ impl WindowTracker {
             if (style & WS_CHILD.0) != 0 {
                 return false;
             }
+            let ex_style = GetWindowLongW(hwnd, GWL_EXSTYLE) as u32;
+            if (ex_style & (WS_EX_TOOLWINDOW.0 | WS_EX_TRANSPARENT.0)) != 0 {
+                return false;
+            }
+            // A normal maximized desktop window with WS_THICKFRAME (e.g. with auto-hide taskbar)
+            // should not suppress halos on floating always-on-top windows.
+            if IsZoomed(hwnd).as_bool() && (style & WS_THICKFRAME.0) != 0 {
+                return false;
+            }
             let Some(visible) = get_visible_rect(hwnd) else {
                 return false;
             };
             let Some(mon_rect) = get_monitor_rect(hwnd) else {
                 return false;
             };
-            if !is_fullscreen_rect(visible, mon_rect) {
-                return false;
-            }
-            // Fullscreen if it lacks a standard caption or is the active foreground fullscreen app.
-            is_foreground || (style & WS_CAPTION.0) != WS_CAPTION.0
+            is_fullscreen_rect(visible, mon_rect)
         }
     }
 

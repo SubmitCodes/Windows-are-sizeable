@@ -37,7 +37,8 @@ pub struct Config {
     pub corner_reach_dip: i32,
     /// When true, renders translucent colored halos to visualize edges & corners.
     pub debug_visible: bool,
-    /// When true, all resize halos are temporarily hidden and inactive.
+    /// When true, all resize halos are temporarily hidden and inactive (runtime-only, resets on launch).
+    #[serde(skip)]
     pub paused: bool,
     /// Process executable names (case-insensitive, e.g. "valorant.exe") to skip.
     pub excluded_processes: Vec<String>,
