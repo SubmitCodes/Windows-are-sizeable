@@ -1,0 +1,23 @@
+{
+  "0": "tracker.rs",
+  "1": "halo.rs",
+  "2": "tray.rs",
+  "3": "Config",
+  "4": "geometry.rs",
+  "5": "resizer.rs",
+  "6": "halo_wnd_proc",
+  "7": "config.yaml",
+  "8": "main.rs",
+  "9": "Requirement: Mixed-DPI, Multi-Monitor, and Window Eligibility",
+  "10": "Requirement: System Tray Controls and Lifecycle",
+  "11": "WindowTracker",
+  "12": "Windows-are-sizeable",
+  "13": "HWND",
+  "14": "enum_windows_proc",
+  "15": "cursor_for_zone",
+  "16": "open_config_file",
+  "17": "AGENTS.md",
+  "18": "AtomicBool",
+  "19": "Once",
+  "20": "windows-are-sizeable"
+}

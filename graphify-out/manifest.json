@@ -1,0 +1,86 @@
+{
+  "Cargo.toml": {
+    "mtime": 1798498792.4159682,
+    "seen": 1798498916.8276823,
+    "ast_hash": "a7456c0b48de9148b7693a53162169d6",
+    "semantic_hash": ""
+  },
+  "build.rs": {
+    "mtime": 1798498609.5803335,
+    "seen": 1798498916.8276877,
+    "ast_hash": "01a7426d62781c26fdb48ea5e78287f8",
+    "semantic_hash": ""
+  },
+  "openspec/config.yaml": {
+    "mtime": 1798493438.9107907,
+    "seen": 1798498916.8276901,
+    "ast_hash": "8b9817a3753228dcb18615b01315a13f",
+    "semantic_hash": ""
+  },
+  "src/config.rs": {
+    "mtime": 1798498836.7339625,
+    "seen": 1798498916.8276916,
+    "ast_hash": "01d8f632023f5c73994c9a21c16071f6",
+    "semantic_hash": ""
+  },
+  "src/geometry.rs": {
+    "mtime": 1798498648.4998274,
+    "seen": 1798498916.8276925,
+    "ast_hash": "3e6ec84cf82eb8b598defe521f68964c",
+    "semantic_hash": ""
+  },
+  "src/halo.rs": {
+    "mtime": 1798498836.7753212,
+    "seen": 1798498916.8276932,
+    "ast_hash": "5ddde6ca539d0c485370aa84ec5502ed",
+    "semantic_hash": ""
+  },
+  "src/main.rs": {
+    "mtime": 1798498792.5080893,
+    "seen": 1798498916.8276944,
+    "ast_hash": "66fe040be02cb3ca14a12a381b9a5bfd",
+    "semantic_hash": ""
+  },
+  "src/resizer.rs": {
+    "mtime": 1798498724.92067,
+    "seen": 1798498916.8276954,
+    "ast_hash": "e15db16cfd52b8c9b0cf0af397312ac5",
+    "semantic_hash": ""
+  },
+  "src/tracker.rs": {
+    "mtime": 1798498836.82175,
+    "seen": 1798498916.827696,
+    "ast_hash": "dbeed429daad1da8d94158aa22961301",
+    "semantic_hash": ""
+  },
+  "src/tray.rs": {
+    "mtime": 1798498836.867879,
+    "seen": 1798498916.827697,
+    "ast_hash": "b3cf74e80827a196de836790c9fb8c6c",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1798497107.650599,
+    "seen": 1798498916.8276982,
+    "ast_hash": "6e236b06d553a9ee95e2128111764aea",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1798498819.794814,
+    "seen": 1798498916.8276992,
+    "ast_hash": "f3b976745773a6320ae0aee0c82639cf",
+    "semantic_hash": ""
+  },
+  "openspec/specs/resize-halos/spec.md": {
+    "mtime": 1798498903.353264,
+    "seen": 1798498916.8277001,
+    "ast_hash": "d453e4892287c246a5665a0710eba66b",
+    "semantic_hash": ""
+  },
+  "openspec/specs/tray-control/spec.md": {
+    "mtime": 1798498903.4375305,
+    "seen": 1798498916.827701,
+    "ast_hash": "7a8143ad7cf3c519fd2dae22df98f364",
+    "semantic_hash": ""
+  }
+}
